@@ -91,8 +91,9 @@
     .diagram {
       display: grid;
       grid-template-columns: minmax(0,1fr) clamp(62px,6.6vw,88px) minmax(0,1fr);
-      grid-template-rows: auto 42px auto 42px auto;
-      grid-template-areas: "tenant binds binding" "request . reference" "server rules role" "write . ." "resource observe operator";
+      grid-template-rows: auto 42px auto 42px auto 14px auto;
+      grid-template-areas: "tenant binds binding" "request . reference" "server rules role"
+                           "write . aggregate" "write . generated" "write . ." "resource observe operator";
       padding: 18px 15px;
       background-color: #fcfcfc;
       background-image: radial-gradient(#e6e6e6 .7px, transparent .9px);
@@ -107,6 +108,8 @@
     .node[data-node="tenant"] h3 { color: var(--orange); }
     .node[data-node="binding"] { grid-area: binding; }
     .node[data-node="role"] { grid-area: role; }
+    .node[data-node="generated"] { grid-area: generated; }
+    .role-label { align-self: flex-start; padding: 2px 6px; border: 1px solid var(--line); border-radius: 3px; background: white; font-size: .8rem; overflow-wrap: anywhere; }
     .node[data-node="server"] { grid-area: server; }
     .node[data-node="resource"] { grid-area: resource; }
     .node[data-node="operator"] { grid-area: operator; }
@@ -129,7 +132,7 @@
     .edge [aria-hidden] { position: absolute; color: inherit; }
     .edge i { display: block; }
     .across i { left: 0; right: 0; top: 50%; border-top: 1.5px solid currentColor; }
-    .down i { top: 0; bottom: 0; left: 35%; border-left: 1.5px solid currentColor; }
+    :is(.down, .up) i { top: 0; bottom: 0; left: 35%; border-left: 1.5px solid currentColor; }
     .edge i::after {
       content: ""; position: absolute; width: 6px; height: 6px;
       border-right: 1.5px solid; border-bottom: 1.5px solid;
@@ -137,14 +140,15 @@
     .left i::after { top: -4px; left: 1px; transform: rotate(135deg); }
     .right i::after { top: -4px; right: 1px; transform: rotate(-45deg); }
     .down i::after { left: -4px; bottom: 1px; transform: rotate(45deg); }
+    .up i::after { left: -4px; top: 1px; transform: rotate(225deg); }
     .edge b { position: absolute; font-weight: 500; }
     .across b { bottom: calc(50% + 7px); left: 0; width: 100%; }
-    .down b { top: 50%; left: calc(35% + 9px); transform: translateY(-50%); }
+    :is(.down, .up) b { top: 50%; left: calc(35% + 9px); transform: translateY(-50%); }
     .edge.current { color: #151515; }
-    .edge[data-route="request"].current { color: var(--accent); }
+    .edge[data-route="request"].current, .edge[data-route="aggregate"].current { color: var(--accent); }
     .restricted .edge[data-route="request"].current { color: var(--red); }
     .edge.closed i { border-style: dashed; border-width: 0; }
-    .edge.closed.down i { border-left-width: 1px; }
+    .edge.closed:is(.down, .up) i { border-left-width: 1px; }
     .edge.closed.across i { border-top-width: 1px; }
     .edge.closed i::after { display: none; }
     .edge.closed { color: #777; }
@@ -152,7 +156,8 @@
       content: ""; position: absolute; width: 6px; height: 6px; border-radius: 50%;
       background: currentColor; animation: flow-right 1.8s linear infinite;
     }
-    .playing .down.current[data-flow] i::before { animation-name: flow-down; }
+    .playing :is(.down, .up).current[data-flow] i::before { animation-name: flow-down; }
+    .playing .up.current[data-flow] i::before { animation-direction: reverse; }
     @keyframes flow-right { from { left: 0; top: -3.5px; } to { left: calc(100% - 6px); top: -3.5px; } }
     @keyframes flow-down { from { top: 0; left: -3.5px; } to { top: calc(100% - 6px); left: -3.5px; } }
     .outcome { align-content: center; padding: 10px 16px; color: var(--accent); background: var(--tint); border-top: 1px solid var(--line); font-size: .9rem; font-weight: 600; }
@@ -164,13 +169,14 @@
       .node { padding: 8px; gap: 5px; }
       .node h3 { flex-direction: column; align-items: flex-start; gap: 5px; font-size: .96rem; }
       .node .icon { width: 18px; height: 18px; }
-      .down i { left: 16%; }
-      .down b { left: calc(16% + 8px); }
+      :is(.down, .up) i { left: 16%; }
+      :is(.down, .up) b { left: calc(16% + 8px); }
       .panel-heading { padding: 12px; }
     }
     details { margin-top: 22px; border-top: 1px solid var(--line); }
     summary { padding: 14px 0; cursor: pointer; font-weight: 600; }
     .notes { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 32px; font-size: .94rem; }
+    .notes code { overflow-wrap: anywhere; }
     .notes h3 { font-size: 1.05rem; margin-bottom: 4px; }
     .sources { margin-top: 16px; display: flex; gap: 8px 20px; flex-wrap: wrap; font-size: .93rem; }
     .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -220,7 +226,7 @@
     <div class="storybar">
       <div class="stories">
         <section class="story current"><h2>The attacker starts with namespace edit access</h2><p>The attacker uses the same tenant account on both sides. Its RoleBinding grants edit in one namespace. The operator API has no separate grant or allowlist entry.</p></section>
-        <section class="story"><h2>Trace the rule into the role</h2><p>On the affected cluster, Kubernetes merges rules generated by OLMv0 into the built-in edit role. The restricted configuration leaves this API out.</p></section>
+        <section class="story"><h2>How the operator API rule reaches edit</h2><p>OLMv0 labels the generated ClusterRole on the affected side. Kubernetes matches that label to edit’s selector and merges the rules into edit. The tenant’s RoleBinding still points to edit on both sides.</p></section>
         <section class="story"><h2>Compare the API server’s decision</h2><p>The attacker submits the same valid custom resource from the tenant account on both sides. In this example, the authorized request passes admission. The restricted request stops at authorization.</p></section>
         <section class="story"><h2>Separate the tenant’s access from the operator’s authority</h2><p>In this example, the operator watches this resource type in the tenant’s namespace. It reconciles the created object using its service account. Wider impact depends on its behavior and permissions.</p></section>
       </div>
@@ -252,7 +258,7 @@
           </div>
           <section class="node" data-node="binding" data-reveal="0" data-active="0">
             <h3><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-binding"/></svg>RoleBinding</h3>
-            <p>In the tenant’s namespace</p>
+            <p>Grants edit in the tenant’s namespace</p>
           </section>
           <div class="edge down" style="grid-area: reference" data-route="reference" data-reveal="0" data-active="0">
             <i aria-hidden="true"></i><b>Refers to</b>
@@ -264,6 +270,14 @@
               <span data-from="0" class="shown">Namespace permissions</span>
               <span data-from="1">API rule inherited</span>
             </div>
+          </section>
+          <div class="edge up" style="grid-area: aggregate" data-route="aggregate" data-reveal="1" data-active="1" data-flow>
+            <i aria-hidden="true"></i><b>Merge rules</b>
+          </div>
+          <section class="node" data-node="generated" data-reveal="1" data-active="1" data-resolve="1">
+            <h3><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-role"/></svg>Generated ClusterRole</h3>
+            <p>Includes the create rule for this API</p>
+            <code class="role-label">aggregate-to-edit: "true"</code>
           </section>
           <div class="edge down" style="grid-area: request" data-route="request" data-reveal="2" data-active="2" data-flow>
             <i aria-hidden="true"></i><b>Create request</b>
@@ -324,7 +338,7 @@
           </div>
           <section class="node" data-node="binding" data-reveal="0" data-active="0">
             <h3><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-binding"/></svg>RoleBinding</h3>
-            <p>In the tenant’s namespace</p>
+            <p>Grants edit in the tenant’s namespace</p>
           </section>
           <div class="edge down" style="grid-area: reference" data-route="reference" data-reveal="0" data-active="0">
             <i aria-hidden="true"></i><b>Refers to</b>
@@ -336,6 +350,14 @@
               <span data-from="0" class="shown">Namespace permissions</span>
               <span data-from="1">API rule excluded</span>
             </div>
+          </section>
+          <div class="edge up closed" style="grid-area: aggregate" data-route="aggregate" data-reveal="1" data-active="-1">
+            <i aria-hidden="true"></i><b>No match</b>
+          </div>
+          <section class="node" data-node="generated" data-reveal="1" data-active="1" data-resolve="1">
+            <h3><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-role"/></svg>Generated ClusterRole</h3>
+            <p>Includes the create rule for this API</p>
+            <span class="role-label">No aggregate-to-edit label</span>
           </section>
           <div class="edge down" style="grid-area: request" data-route="request" data-reveal="2" data-active="2" data-flow>
             <i aria-hidden="true"></i><b>Create request</b>
@@ -385,7 +407,7 @@
     <details>
       <summary>Technical details and remediation</summary>
       <div class="notes">
-        <section><h3>How the grant spreads</h3><p>In affected configurations, OLMv0 generates ClusterRoles for custom resource definitions listed as owned by a ClusterServiceVersion. Kubernetes aggregates matching rules into built-in roles such as edit and admin. A tenant already bound to one of those roles can inherit the added rules wherever that binding applies.</p></section>
+        <section><h3>How the grant spreads</h3><p>OLMv0 generates ClusterRoles for custom resource definitions listed as owned by a ClusterServiceVersion. The built-in edit ClusterRole selects roles labeled <code>rbac.authorization.k8s.io/aggregate-to-edit</code> with the value <code>"true"</code>. The Kubernetes aggregation controller copies their rules into edit. A tenant’s existing RoleBinding grants those rules within the bound namespace. A similar selector applies to admin.</p></section>
         <section><h3>What to verify</h3><p>Review the effective permissions of namespace editors and admins for installed operator APIs. Account for other role bindings and allowlisted APIs. Review the operator’s service account separately to understand which resources its controller can affect.</p></section>
         <section><h3>Affected releases and remediation</h3>
           <p>As of December 9, 2026, Red Hat lists both OpenShift Container Platform 4 OLM packages as affected. The CVE record names neither individual 4.x minor releases nor a 4.x fix. For OpenShift 5.0, Red Hat lists 5.0.4 as the security update.</p>
