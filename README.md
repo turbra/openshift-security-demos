@@ -11,6 +11,7 @@ Open the [catalog](./index.html), or go directly to a demo:
 | [Network policy](./ocp-containment-demo-network-policy.html) | A compromised application's lateral connection is blocked while approved traffic continues. |
 | [Self-provisioning](./ocp-containment-demo-self-provision.html) | Project creation supplies an entry point; a separate privilege-handling weakness supplies escalation. |
 | [Operating model](./ocp-proj-req-to-prod.html) | Project approval, baseline provisioning, user access, and approved CI/CD deployment with separate runtime identities. |
+| [OLMv0 role aggregation](./olm-role-aggregation.html) | Compare the effective permissions of the same namespace editor before and after restricting automatic aggregation for an operator API. Based on Red Hat’s [CVE-2026-133354](https://access.redhat.com/security/cve/CVE-2026-133354). |
 
 Use each demo's playback controls or select a stage directly. Expand its technical details for assumptions, enforcement checks, and OpenShift documentation.
 
@@ -34,7 +35,7 @@ The site address is [turbra.github.io/openshift-security-demos](https://turbra.g
 
 To configure publication, go to **Repository Settings → Pages → Deploy from a branch → main → /(root) → Save**. Enable **Enforce HTTPS** when available. Keep the default GitHub Pages domain. The empty `.nojekyll` file bypasses Jekyll processing; no custom deployment workflow is needed.
 
-Wait for the repository's **pages build and deployment** run to succeed. Check the HTTPS catalog and all three direct demo URLs, including a reload. Links must remain relative so they work under `/openshift-security-demos/` as well as offline.
+Wait for the repository's **pages build and deployment** run to succeed. Check the HTTPS catalog and each direct demo URL, including a reload. Links must remain relative so they work under `/openshift-security-demos/` as well as offline.
 
 Refer to GitHub's [publishing source guidance](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) and [HTTPS guidance](https://docs.github.com/en/pages/getting-started-with-github-pages/securing-your-github-pages-site-with-https).
 

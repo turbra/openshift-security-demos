@@ -54,12 +54,11 @@
     .intro { max-width: 880px; margin-bottom: 40px; }
     h1 { font-size: clamp(32px, 3.5vw, 46px); font-weight: 700; }
     .intro p { margin-top: 18px; color: var(--muted); font-size: 20px; line-height: 1.55; }
-    .catalog { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; padding: 0; margin: 0; list-style: none; }
+    .catalog { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; padding: 0; margin: 0; list-style: none; }
     .catalog li { display: flex; min-width: 0; }
     .card { display: flex; flex-direction: column; width: 100%; padding: 28px; border: 1px solid var(--line); border-radius: 6px; }
     .card-symbol { display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px; }
     .card-symbol svg { width: 40px; height: 40px; fill: none; stroke: var(--blue); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-    .card-number { color: var(--muted); font-size: 14px; }
     .card h2 { font-size: 26px; font-weight: 700; }
     .card p { margin-top: 16px; margin-bottom: 32px; color: var(--muted); }
     .open-demo { display: inline-flex; align-items: center; justify-content: space-between; gap: 16px; align-self: flex-start; margin-top: auto; padding: 10px 0; min-height: 44px; font-weight: 600; text-decoration: none; }
@@ -110,7 +109,6 @@
         <article class="card" aria-labelledby="network-policy">
           <div class="card-symbol" aria-hidden="true">
             <svg viewBox="0 0 40 40"><rect x="3" y="13" width="10" height="14" rx="2"/><path d="M13 20h9m8-12 7 3v8c0 5-4 9-7 11-3-2-7-6-7-11v-8Z"/><path d="m26 19 3 3 5-6"/></svg>
-            <span class="card-number">01</span>
           </div>
           <h2 id="network-policy">Network policy</h2>
           <p>See how network policies limit a compromised application's connections while approved traffic continues.</p>
@@ -121,7 +119,6 @@
         <article class="card" aria-labelledby="self-provisioning">
           <div class="card-symbol" aria-hidden="true">
             <svg viewBox="0 0 40 40"><circle cx="10" cy="10" r="4"/><path d="M3 29v-6a7 7 0 0 1 14 0v6m5-10h5m-3-3 3 3-3 3"/><rect x="29" y="10" width="8" height="19" rx="1"/><path d="M32 20h1"/></svg>
-            <span class="card-number">02</span>
           </div>
           <h2 id="self-provisioning">Self-provisioning</h2>
           <p>Follow the project entry point and the separate platform weakness that enables access beyond the project.</p>
@@ -132,11 +129,20 @@
         <article class="card" aria-labelledby="operating-model">
           <div class="card-symbol" aria-hidden="true">
             <svg viewBox="0 0 40 40"><rect x="2" y="13" width="9" height="14" rx="1"/><rect x="29" y="13" width="9" height="14" rx="1"/><path d="M11 20h17m-4-4 4 4-4 4M5 17h3m-3 4h3"/><path d="m32 20 2 2 3-4"/></svg>
-            <span class="card-number">03</span>
           </div>
           <h2 id="operating-model">Operating model</h2>
           <p>Follow project approval, user onboarding, and application deployment using identities with defined permissions.</p>
           <a class="open-demo" href="./ocp-proj-req-to-prod.html" aria-label="Open operating model demo">Open demo <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
+        </article>
+      </li>
+      <li>
+        <article class="card" aria-labelledby="olm-aggregation">
+          <div class="card-symbol" aria-hidden="true">
+            <svg viewBox="0 0 40 40"><rect x="3" y="5" width="10" height="9" rx="1"/><rect x="3" y="25" width="10" height="9" rx="1"/><path d="M13 10h6v10h7m-13 9h6v-9"/><rect x="26" y="14" width="11" height="12" rx="1"/></svg>
+          </div>
+          <h2 id="olm-aggregation">OLMv0 role aggregation</h2>
+          <p>See how CVE-2026-133354 changed a namespace editor’s access to operator APIs and how restricted aggregation affects the decision.</p>
+          <a class="open-demo" href="./olm-role-aggregation.html" aria-label="Open OLMv0 role aggregation demo">Open demo <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
         </article>
       </li>
     </ul>
