@@ -9,6 +9,7 @@ The three existing demo HTML files are the authoritative visual and technical ba
 - Keep first reveal, active highlighting, and authorization results separate. Readable content does not imply an action can run. Avoid compounded focus in nested sections and preserve animation wrappers.
 - Keep comparison panels synchronized. Preserve each demo's existing playback controller, stage selection, previous/next controls where present, restart, keyboard access, and reduced-motion support. Do not normalize controller behavior during hosting work.
 - Make arrow source, destination, label, and enforcement point clear. Denied and unavailable paths must not animate as successful access.
+- Reuse the hood-and-mask SVG symbol `icon-attacker` from the network-policy demo for attacker identities. Embed it in each standalone HTML file and keep a visible attacker label.
 - Keep blue protection, orange threat or successful unauthorized activity, and red denial with explicit labels or symbols.
 - Keep the white canvas, readable Red Hat typography, restrained spacing, and exact official OpenShift logo asset, proportions, clear space, and existing transparent-canvas framing. Do not redraw or generate a substitute logo.
 - Retain expandable technical explanations and relevant OpenShift documentation links.
