@@ -1,6 +1,6 @@
 # OpenShift security demos
 
-Interactive walkthroughs of network controls, project permissions, and an approved request-to-production operating model. Each demo is a standalone HTML file with embedded fonts and artwork.
+Explore network controls, project permissions, the request-to-production operating model, and operator security in OpenShift. Each demo is a standalone HTML file with embedded fonts and artwork.
 
 ## Choose a Demo
 
@@ -12,6 +12,7 @@ Open the [catalog](./index.html), or go directly to a demo:
 | [Self-provisioning](./ocp-containment-demo-self-provision.html) | Project creation supplies an entry point; a separate privilege-handling weakness supplies escalation. |
 | [Operating model](./ocp-proj-req-to-prod.html) | Project approval, baseline provisioning, user access, and approved CI/CD deployment with separate runtime identities. |
 | [OLMv0 role aggregation](./olm-role-aggregation.html) | Compare the effective permissions of the same namespace editor before and after restricting automatic aggregation for an operator API. Based on Red Hat’s [CVE-2026-133354](https://access.redhat.com/security/cve/CVE-2026-133354). |
+| [RHACS admission control](./rhacs-admission-control.html) | See how an admission policy can deny an authorized `SecuredCluster` request before the RHACS Operator creates a privileged Sensor service account. Based on Red Hat’s [CVE-2026-127925](https://access.redhat.com/security/cve/CVE-2026-127925) and [admission policy guidance](https://access.redhat.com/kb/7151037). |
 
 Use each demo's playback controls or select a stage directly. Expand its technical details for assumptions, enforcement checks, and OpenShift documentation.
 
