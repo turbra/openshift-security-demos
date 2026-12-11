@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Compare two admission decisions for the same authorized SecuredCluster request and see how Red Hat’s policy blocks the RHACS privilege escalation path in CVE-2026-127925.">
-  <title>RHACS admission control | OpenShift security demos</title>
+  <meta name="description" content="Compare the same authorized SecuredCluster request with and without a Kubernetes ValidatingAdmissionPolicy and binding for CVE-2026-127925.">
+  <title>Kubernetes admission policy for RHACS | OpenShift security demos</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyBpZD0iTGF5ZXJfMSIgZGF0YS1uYW1lPSJMYXllciAxIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxOTIgMTQ1Ij48ZGVmcz48c3R5bGU+LmNscy0xe2ZpbGw6I2UwMDt9PC9zdHlsZT48L2RlZnM+PHRpdGxlPlJlZEhhdC1Mb2dvLUhhdC1Db2xvcjwvdGl0bGU+PHBhdGggZD0iTTE1Ny43Nyw2Mi42MWExNCwxNCwwLDAsMSwuMzEsMy40MmMwLDE0Ljg4LTE4LjEsMTcuNDYtMzAuNjEsMTcuNDZDNzguODMsODMuNDksNDIuNTMsNTMuMjYsNDIuNTMsNDRhNi40Myw2LjQzLDAsMCwxLC4yMi0xLjk0bC0zLjY2LDkuMDZhMTguNDUsMTguNDUsMCwwLDAtMS41MSw3LjMzYzAsMTguMTEsNDEsNDUuNDgsODcuNzQsNDUuNDgsMjAuNjksMCwzNi40My03Ljc2LDM2LjQzLTIxLjc3LDAtMS4wOCwwLTEuOTQtMS43My0xMC4xM1oiLz48cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik0xMjcuNDcsODMuNDljMTIuNTEsMCwzMC42MS0yLjU4LDMwLjYxLTE3LjQ2YTE0LDE0LDAsMCwwLS4zMS0zLjQybC03LjQ1LTMyLjM2Yy0xLjcyLTcuMTItMy4yMy0xMC4zNS0xNS43My0xNi42QzEyNC44OSw4LjY5LDEwMy43Ni41LDk3LjUxLjUsOTEuNjkuNSw5MCw4LDgzLjA2LDhjLTYuNjgsMC0xMS42NC01LjYtMTcuODktNS42LTYsMC05LjkxLDQuMDktMTIuOTMsMTIuNSwwLDAtOC40MSwyMy43Mi05LjQ5LDI3LjE2QTYuNDMsNi40MywwLDAsMCw0Mi41Myw0NGMwLDkuMjIsMzYuMywzOS40NSw4NC45NCwzOS40NU0xNjAsNzIuMDdjMS43Myw4LjE5LDEuNzMsOS4wNSwxLjczLDEwLjEzLDAsMTQtMTUuNzQsMjEuNzctMzYuNDMsMjEuNzdDNzguNTQsMTA0LDM3LjU4LDc2LjYsMzcuNTgsNTguNDlhMTguNDUsMTguNDUsMCwwLDEsMS41MS03LjMzQzIyLjI3LDUyLC41LDU1LC41LDc0LjIyYzAsMzEuNDgsNzQuNTksNzAuMjgsMTMzLjY1LDcwLjI4LDQ1LjI4LDAsNTYuNy0yMC40OCw1Ni43LTM2LjY1LDAtMTIuNzItMTEtMjcuMTYtMzAuODMtMzUuNzgiLz48L3N2Zz4=">
   <style>
 @font-face {
@@ -226,8 +226,8 @@
     <div class="intro">
       <div>
         <p class="ref">CVE-2026-127925 · Red Hat Advanced Cluster Security for Kubernetes (RHACS)</p>
-        <h1>How admission control prevents privilege escalation through RHACS</h1>
-        <p class="lead">Same tenant. Same permissions. Same request. Different admission decision.</p>
+        <h1>How a Kubernetes admission policy blocks privilege escalation through RHACS</h1>
+        <p class="lead">The API server uses a Kubernetes ValidatingAdmissionPolicy and its binding. This check is separate from the RHACS Admission Controller.</p>
       </div>
       <div class="controls"><button id="play" aria-pressed="false">▶ Play</button><button id="restart">Restart</button></div>
     </div>
@@ -243,7 +243,7 @@
       <div class="stories">
         <section class="story current"><h2>The attacker controls one namespace</h2><p>A RoleBinding lets the tenant create a SecuredCluster in that namespace. The permission can come from OLMv0 role aggregation or an explicit grant. The attacker cannot read Secrets in other namespaces.</p></section>
         <section class="story"><h2>RBAC allows both requests</h2><p>The attacker submits the same valid SecuredCluster request on both sides. The API server checks role-based access control (RBAC) and authorizes the create operation. Admission comes next.</p></section>
-        <section class="story"><h2>Admission decides whether the API server stores the object</h2><p>Red Hat’s policy requires cluster-wide permission to list Secrets and update Deployments. The tenant lacks both. All other checks pass, so only the enforced policy blocks the request.</p></section>
+        <section class="story"><h2>Admission decides whether the API server stores the object</h2><p>The Kubernetes policy requires cluster-wide permission to list Secrets and update Deployments. The tenant lacks both. All other checks pass, so only the enforced policy blocks the request.</p></section>
         <section class="story"><h2>The RHACS Operator acts on the stored object</h2><p>The affected Operator watches the tenant’s namespace and reconciles the SecuredCluster using its own service account. Where admission denied the request, there is no new object to reconcile.</p></section>
         <section class="story"><h2>The Sensor gets its own identity</h2><p>The Operator creates a Sensor service account in the tenant’s namespace and grants it cluster-wide read access. The tenant’s permissions stay the same. The denied request creates no Sensor account.</p></section>
         <section class="story"><h2>Reading Secrets requires access to the Sensor token</h2><p>If the attacker also obtains the Sensor service account’s token, they can act as the Sensor and read Secrets in other namespaces. Enforcing the policy blocks this path before the Operator acts.</p></section>
@@ -269,7 +269,7 @@
       <section class="panel affected" aria-labelledby="affected-title">
         <div class="panel-heading">
           <svg class="icon panel-mark" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-role"/></svg>
-          <div><h2 id="affected-title">Without the RHACS policy</h2><p>Other admission checks pass</p></div>
+          <div><h2 id="affected-title">Without the Kubernetes policy</h2><p>Other admission checks pass</p></div>
         </div>
         <div class="diagram">
           <section class="node current" data-node="tenant" data-reveal="0" data-active="0">
@@ -345,7 +345,7 @@
       <section class="panel restricted" aria-labelledby="restricted-title">
         <div class="panel-heading">
           <svg class="icon panel-mark" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-shield"/></svg>
-          <div><h2 id="restricted-title">RHACS policy enforced</h2><p>Admission requires cluster-wide privileges</p></div>
+          <div><h2 id="restricted-title">Kubernetes policy enforced</h2><p>ValidatingAdmissionPolicy and binding (Deny, Audit)</p></div>
         </div>
         <div class="diagram">
           <section class="node current" data-node="tenant" data-reveal="0" data-active="0">
@@ -450,7 +450,8 @@
       </div>
       <div class="sources">
         <a href="https://access.redhat.com/security/cve/CVE-2026-127925">Red Hat CVE-2026-127925</a>
-        <a href="https://access.redhat.com/kb/7151037">Red Hat RHACS admission policy</a>
+        <a href="https://access.redhat.com/kb/7151037">Red Hat’s Kubernetes admission policy for RHACS</a>
+        <a href="https://docs.redhat.com/en/documentation/red_hat_advanced_cluster_security_for_kubernetes/4.10/html/operating/using-policies-to-provide-security">RHACS Admission Controller documentation</a>
         <a href="https://access.redhat.com/security/cve/CVE-2026-133354">Red Hat OLMv0 advisory</a>
         <a href="https://kubernetes.io/docs/reference/access-authn-authz/validating-admission-policy/">Kubernetes admission policy reference</a>
       </div>
